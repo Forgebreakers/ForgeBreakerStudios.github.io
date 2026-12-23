@@ -33,79 +33,370 @@
 
   <style>
     :root {
-      --bg: #0c0f14;
-      --panel: #141922;
-      --text: #e6edf6;
-      --muted: #9aa7b8;
-      --accent: #67e8f9;
-      --border: #242d3d;
+      --bg: #05070b;
+      --panel: rgba(14, 19, 30, 0.72);
+      --text: #eaf2ff;
+      --muted: #8fa0b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --border: rgba(148, 163, 184, 0.16);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px 80px; }
-    header { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 36px; }
-    .tag { color: var(--accent); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
-    h1 { margin: 8px 0 10px; font-size: clamp(2rem, 4vw, 2.8rem); }
-    p.lead { color: var(--muted); max-width: 62ch; margin: 0; }
-    h2 { font-size: 1.25rem; margin: 36px 0 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+    /* Interactive canvas + ambient glow */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+    .spotlight {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.06) 45%, transparent 70%);
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      transition: opacity 0.3s ease;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+      position: relative;
+    }
+
+    header {
+      padding: 44px 0 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(120deg, #ffffff 20%, #38bdf8 55%, #c084fc 90%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    .typing-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent);
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      min-height: 1.6em;
+      margin-bottom: 16px;
+    }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: -2px;
+      animation: blink 0.9s infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    p.lead {
+      color: var(--muted);
+      max-width: 64ch;
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      margin: 0 0 22px;
+      letter-spacing: 0.01em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 20px;
+      perspective: 1000px;
+    }
+
     .card {
+      position: relative;
       background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 24px;
+      transform-style: preserve-3d;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      opacity: 0;
+      transform: translateY(24px);
     }
-    .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-    .meta { margin-top: 10px; font-size: 0.82rem; color: var(--accent); }
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.65s ease, transform 0.65s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 189, 248, 0.12);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      transform: translateZ(18px);
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      transform: translateZ(10px);
+    }
+    .meta {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      transform: translateZ(12px);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #7c3aed);
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(14, 165, 233, 0.35);
+    }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    footer {
+      margin-top: 64px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
     a { color: var(--accent); }
-    footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); padding-top: 20px; }
   </style>
 </head>
 <body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="spotlight" id="spotlight"></div>
+
   <div class="wrap">
     <header>
-      <div class="tag">Forgebreakers • Portfolio</div>
+      <div class="badge"><span class="dot"></span> Forgebreakers • Portfolio</div>
       <h1>Bhavik Kaushik</h1>
+      <div class="typing-line">&gt; <span id="typed"></span><span class="cursor"></span></div>
       <p class="lead">
-        Forgebreakers (also searched as Forgebreaker / ForgeBreakerStudios) is the portfolio of Bhavik Kaushik,
-        covering offline AI systems, symbolic mathematics, 3D animation/VFX, and hardware experiments.
+        Forgebreakers (also searched as Forgebreaker / ForgeBreakerStudios) — independent projects at the intersection of offline AI systems, symbolic mathematics, 3D animation/VFX, and hardware engineering.
       </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#projects">Explore Projects</a>
+        <a class="btn btn-ghost" href="https://github.com/Forgebreakers" target="_blank" rel="noopener">GitHub Profile ↗</a>
+      </div>
     </header>
 
-    <h2>Projects</h2>
-    <div class="grid">
-      <article class="card">
-        <h3>Project ORION: Internet Freedom</h3>
-        <p>Offline, air-gapped local AI assistant combining RAG workflows with deterministic symbolic math via SymPy and mpmath.</p>
-        <div class="meta">Local AI • Python</div>
-      </article>
-      <article class="card">
-        <h3>ORION Indus (O.I)</h3>
-        <p>Lightweight, encrypted, air-gapped RAG concept designed for offline technical manual troubleshooting.</p>
-        <div class="meta">Systems • RAG</div>
-      </article>
-      <article class="card">
-        <h3>Goldbach Audit Notes</h3>
-        <p>Computational and analytical notes on singular series normalization, parity barriers, and FFT/Parseval checks.</p>
-        <div class="meta">Number Theory • Audit</div>
-      </article>
-      <article class="card">
-        <h3>Blender &amp; Visuals</h3>
-        <p>3D animation, VFX experiments, Python scripting, and minimalist identity assets.</p>
-        <div class="meta">3D / VFX • Scripting</div>
-      </article>
-    </div>
+    <section id="projects">
+      <h2 class="section-title">Featured Projects</h2>
+      <div class="grid">
+        <article class="card tilt">
+          <h3>Project ORION: Internet Freedom</h3>
+          <p>Offline, air-gapped local AI assistant combining RAG workflows with deterministic symbolic math via SymPy and mpmath.</p>
+          <div class="meta">Local AI • Python</div>
+        </article>
+        <article class="card tilt">
+          <h3>ORION Indus (O.I)</h3>
+          <p>Lightweight, encrypted, air-gapped RAG architecture engineered for offline technical manual troubleshooting.</p>
+          <div class="meta">Systems • RAG</div>
+        </article>
+        <article class="card tilt">
+          <h3>Goldbach Research Audit</h3>
+          <p>Computational and analytical notes on singular series normalization, parity barriers, and alias-free FFT/Parseval checks.</p>
+          <div class="meta">Number Theory • Audit</div>
+        </article>
+        <article class="card tilt">
+          <h3>Blender &amp; VFX Lab</h3>
+          <p>3D animation, visual effects experiments, Python scripting, and minimalist identity assets.</p>
+          <div class="meta">3D / VFX • Scripting</div>
+        </article>
+      </div>
+    </section>
 
     <footer>
-      GitHub: <a href="https://github.com/Forgebreakers">github.com/Forgebreakers</a> • Hosted on GitHub Pages.
+      <span>© 2026 Forgebreakers / ForgeBreakerStudios</span>
+      <span>GitHub: <a href="https://github.com/Forgebreakers">github.com/Forgebreakers</a></span>
     </footer>
   </div>
+
+  <script>
+    // 1. Typing effect
+    const phrases = [
+      "Offline AI Systems & RAG Pipelines",
+      "Symbolic Mathematics & Number Theory",
+      "3D Animation, VFX & Python Scripting",
+      "Aerospace & First-Principles Engineering"
+    ];
+    let pIdx = 0, cIdx = 0, deleting = false;
+    const typedEl = document.getElementById("typed");
+    function typeLoop() {
+      const current = phrases[pIdx];
+      typedEl.textContent = deleting ? current.slice(0, --cIdx) : current.slice(0, ++cIdx);
+      let delay = deleting ? 32 : 58;
+      if (!deleting && cIdx === current.length) { delay = 1600; deleting = true; }
+      else if (deleting && cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; delay = 350; }
+      setTimeout(typeLoop, delay);
+    }
+    typeLoop();
+
+    // 2. Cursor spotlight
+    const spotlight = document.getElementById("spotlight");
+    window.addEventListener("pointermove", (e) => {
+      spotlight.style.left = e.clientX + "px";
+      spotlight.style.top = e.clientY + "px";
+    });
+
+    // 3. Scroll reveal for cards
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add("visible"), i * 90);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".card").forEach((c) => observer.observe(c));
+
+    // 4. 3D tilt hover effect on cards
+    document.querySelectorAll(".tilt").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+
+    // 5. Animated particle-network canvas background
+    const canvas = document.getElementById("bg-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, particles;
+    function initCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      const count = Math.min(70, Math.floor((w * h) / 18000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 0.8
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.7)";
+        ctx.fill();
+        for (let j = i + 1; j < particles.length; j++) {
+          const b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.18 * (1 - dist / 130)})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener("resize", initCanvas);
+    initCanvas();
+    draw();
+  </script>
 </body>
 </html>
