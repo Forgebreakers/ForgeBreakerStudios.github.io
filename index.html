@@ -3,29 +3,32 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Forgebreakers (Forgebreaker) — Bhavik Kaushik Portfolio</title>
-  <meta name="description" content="Official portfolio for Forgebreakers (Forgebreaker) by Bhavik Kaushik: local AI systems, symbolic math, Goldbach research audits, and 3D/VFX projects." />
+  <title>ForgeBreakers Studio — Independent Engineering &amp; Applied Research</title>
+  <meta name="description" content="ForgeBreakers Studio is a solo-led engineering and research portfolio by WizardWhiskers covering technical briefs, 3D/real-time work, frugal engineering, and open experiments." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://forgebreakers.github.io/ForgeBreakerStudios.github.io/" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Forgebreakers — Bhavik Kaushik Portfolio" />
-  <meta property="og:description" content="Local AI systems, symbolic mathematics, Goldbach research audits, and 3D/VFX projects." />
+  <meta property="og:title" content="ForgeBreakers Studio — Independent Engineering &amp; Applied Research" />
+  <meta property="og:description" content="Independent engineering, systems, and applied research. Reproducible notes, 3D/real-time experiments, frugal prototypes, and open problems." />
   <meta property="og:url" content="https://forgebreakers.github.io/ForgeBreakerStudios.github.io/" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    "name": "Forgebreakers Portfolio",
+    "name": "ForgeBreakers Studio",
     "url": "https://forgebreakers.github.io/ForgeBreakerStudios.github.io/",
     "mainEntity": {
       "@type": "Person",
-      "name": "Bhavik Kaushik",
-      "alternateName": ["Forgebreakers", "Forgebreaker", "ForgeBreakerStudios"],
+      "name": "WizardWhiskers",
+      "alternateName": ["ForgeBreakers Studio", "Forgebreakers", "Forgebreaker"],
       "url": "https://forgebreakers.github.io/ForgeBreakerStudios.github.io/",
       "sameAs": [
-        "https://github.com/Forgebreakers"
+        "https://github.com/Forgebreakers",
+        "https://www.instagram.com/forgebreakers_studios/",
+        "https://x.com/ForgeBreakers",
+        "https://www.youtube.com/@forgebreeaker"
       ]
     }
   }
@@ -33,370 +36,567 @@
 
   <style>
     :root {
-      --bg: #05070b;
-      --panel: rgba(14, 19, 30, 0.72);
-      --text: #eaf2ff;
-      --muted: #8fa0b8;
-      --accent: #38bdf8;
-      --accent-2: #a855f7;
-      --border: rgba(148, 163, 184, 0.16);
+      --bg: #0c0e11;
+      --surface: #12151a;
+      --surface-2: #171b22;
+      --ink: #e4e7ec;
+      --muted: #98a2b3;
+      --rule: #262c36;
+      --accent: #c5a467; /* muted telemetry brass */
+      --tag-bg: #1b2029;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      overflow-x: hidden;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Interactive canvas + ambient glow */
-    #bg-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -2;
-    }
-    .spotlight {
-      position: fixed;
-      width: 520px;
-      height: 520px;
-      border-radius: 50%;
-      pointer-events: none;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.06) 45%, transparent 70%);
-      transform: translate(-50%, -50%);
-      z-index: -1;
-      transition: opacity 0.3s ease;
-    }
+    a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
-    .wrap {
-      max-width: 980px;
+    .container {
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 64px 24px 96px;
-      position: relative;
+      padding: 0 24px;
     }
 
-    header {
-      padding: 44px 0 40px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 48px;
+    /* Top archive bar */
+    .topbar {
+      border-bottom: 1px solid var(--rule);
+      background: rgba(12, 14, 17, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    .badge {
-      display: inline-flex;
+    .topbar-inner {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.08);
-      color: var(--accent);
-      font-size: 0.8rem;
-      letter-spacing: 0.1em;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 56px;
+      flex-wrap: wrap;
+    }
+    .doc-id {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
       text-transform: uppercase;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-      animation: pulse 1.8s infinite ease-in-out;
+    .doc-id strong { color: var(--accent); font-weight: 600; }
+    nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
     }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.5; }
-    }
+    nav a { text-decoration: none; color: var(--muted); }
+    nav a:hover { color: var(--ink); }
 
-    h1 {
-      margin: 18px 0 12px;
-      font-size: clamp(2.4rem, 6vw, 4rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(120deg, #ffffff 20%, #38bdf8 55%, #c084fc 90%);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmer 6s linear infinite;
+    /* Hero */
+    header.hero {
+      padding: 64px 0 48px;
+      border-bottom: 1px solid var(--rule);
     }
-    @keyframes shimmer {
-      to { background-position: 200% center; }
-    }
-
-    .typing-line {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--accent);
-      font-size: clamp(0.95rem, 2vw, 1.15rem);
-      min-height: 1.6em;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .cursor {
-      display: inline-block;
-      width: 8px;
-      height: 1.1em;
-      background: var(--accent);
-      vertical-align: -2px;
-      animation: blink 0.9s infinite;
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 650;
     }
-    @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
+    .tagline {
+      font-size: 1.2rem;
+      color: var(--ink);
+      margin: 0 0 18px;
+      max-width: 58ch;
     }
-
-    p.lead {
+    .studio-summary {
       color: var(--muted);
-      max-width: 64ch;
+      max-width: 68ch;
+      margin: 0 0 24px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 18px;
+      border-top: 1px dashed var(--rule);
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-right: 10px;
+    }
+    h2 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      font-weight: 600;
+    }
+    .section-note {
+      color: var(--muted);
+      max-width: 72ch;
+      margin: 0 0 28px;
+      font-size: 0.98rem;
     }
 
-    .section-title {
-      font-size: 1.35rem;
-      margin: 0 0 22px;
-      letter-spacing: 0.01em;
-    }
-
+    /* Cards & ledger entries */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 20px;
-      perspective: 1000px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
     }
-
-    .card {
-      position: relative;
-      background: var(--panel);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      transform-style: preserve-3d;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-      opacity: 0;
-      transform: translateY(24px);
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .card.visible {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.65s ease, transform 0.65s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
     }
-    .card:hover {
-      border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 189, 248, 0.12);
+    .entry h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 600;
     }
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
-      transform: translateZ(18px);
+    .status {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border: 1px solid var(--rule);
+      background: var(--tag-bg);
+      color: var(--accent);
+      white-space: nowrap;
     }
-    .card p {
+    .entry p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.95rem;
-      transform: translateZ(10px);
+      font-size: 0.94rem;
     }
-    .meta {
-      margin-top: 14px;
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      transform: translateZ(12px);
+    .specs {
+      margin: 4px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px dashed var(--rule);
+      list-style: none;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .specs li { margin-bottom: 4px; }
+    .specs strong { color: var(--ink); font-weight: 500; }
+    .entry-links {
+      margin-top: auto;
+      padding-top: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
     }
 
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 28px;
+    /* Two-column tables/lists */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
     }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 22px;
+    }
+    .box h3 {
+      margin: 0 0 10px;
       font-size: 0.95rem;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #7c3aed);
-      color: #fff;
-      box-shadow: 0 6px 22px rgba(14, 165, 233, 0.35);
+    .box p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.93rem;
     }
-    .btn-ghost {
-      border: 1px solid var(--border);
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.03);
+    .box li { margin-bottom: 6px; }
+
+    /* Contact */
+    .contact-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
     }
-    .btn:hover { transform: translateY(-2px); }
+    .contact-item {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 16px 18px;
+    }
+    .contact-item .label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .contact-item span,
+    .contact-item a {
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
 
     footer {
-      margin-top: 64px;
+      padding: 32px 0 56px;
+      font-family: var(--mono);
+      font-size: 12px;
       color: var(--muted);
-      font-size: 0.9rem;
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
     }
-    a { color: var(--accent); }
   </style>
 </head>
 <body>
-  <canvas id="bg-canvas"></canvas>
-  <div class="spotlight" id="spotlight"></div>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="doc-id"><strong>FBS // ARCHIVE</strong> &nbsp;SOLO-LED ENGINEERING LOG</div>
+      <nav aria-label="Primary">
+        <a href="#briefs">Briefs</a>
+        <a href="#realtime">3D &amp; Real-Time</a>
+        <a href="#frugal">Frugal Eng</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#practice">Practice</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </div>
 
-  <div class="wrap">
-    <header>
-      <div class="badge"><span class="dot"></span> Forgebreakers • Portfolio</div>
-      <h1>Bhavik Kaushik</h1>
-      <div class="typing-line">&gt; <span id="typed"></span><span class="cursor"></span></div>
-      <p class="lead">
-        Forgebreakers (also searched as Forgebreaker / ForgeBreakerStudios) — independent projects at the intersection of offline AI systems, symbolic mathematics, 3D animation/VFX, and hardware engineering.
+  <main class="container">
+    <header class="hero">
+      <div class="kicker">Independent, Solo-Led Engineering &amp; Research Portfolio</div>
+      <h1>ForgeBreakers Studio</h1>
+      <p class="tagline">Independent engineering, systems, and applied research.</p>
+      <p class="studio-summary">
+        ForgeBreakers Studio is a solo-led portfolio maintained by <strong>WizardWhiskers</strong> for independent work in engineering, applied mathematics, systems design, and technical experimentation. It brings together reproducible notes, diagrams, software, 3D work, and low-cost prototypes with clear scope and status—separating established results from early-stage ideas.
       </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#projects">Explore Projects</a>
-        <a class="btn btn-ghost" href="https://github.com/Forgebreakers" target="_blank" rel="noopener">GitHub Profile ↗</a>
+      <div class="meta-strip">
+        <span>OPERATOR: WizardWhiskers</span>
+        <span>CLASSIFICATION: Public / Unclassified</span>
+        <span>AUDIENCE: Collaborators, Internships, Freelance, Hackathons, Educators</span>
       </div>
     </header>
 
-    <section id="projects">
-      <h2 class="section-title">Featured Projects</h2>
+    <!-- 1. Engineering Notes & Technical Briefs -->
+    <section id="briefs">
+      <div class="section-head">
+        <h2><span class="section-num">01</span>Engineering Notes &amp; Technical Briefs</h2>
+      </div>
+      <p class="section-note">
+        Public, unclassified research notes, diagrams, and educational briefs covering systems design, aerospace fundamentals, and signal/radar concepts. All material here is conceptual or educational; nothing implies access to classified or restricted sources.
+      </p>
       <div class="grid">
-        <article class="card tilt">
-          <h3>Project ORION: Internet Freedom</h3>
-          <p>Offline, air-gapped local AI assistant combining RAG workflows with deterministic symbolic math via SymPy and mpmath.</p>
-          <div class="meta">Local AI • Python</div>
+        <article class="entry">
+          <div class="entry-top">
+            <h3>Systems &amp; Retrieval Architecture Briefs</h3>
+            <span class="status">Ongoing</span>
+          </div>
+          <p>
+            Notebook-style design notes examining offline retrieval-augmented generation (RAG), deterministic symbolic verification boundaries, and failure modes on CPU-constrained hardware.
+          </p>
+          <ul class="specs">
+            <li><strong>Scope:</strong> Educational architecture &amp; evaluation notes</li>
+            <li><strong>Evidence:</strong> Draft specifications; public code archive pending</li>
+          </ul>
+          <div class="entry-links"><a href="https://github.com/Forgebreakers">Repository Index ↗</a></div>
         </article>
-        <article class="card tilt">
-          <h3>ORION Indus (O.I)</h3>
-          <p>Lightweight, encrypted, air-gapped RAG architecture engineered for offline technical manual troubleshooting.</p>
-          <div class="meta">Systems • RAG</div>
-        </article>
-        <article class="card tilt">
-          <h3>Goldbach Research Audit</h3>
-          <p>Computational and analytical notes on singular series normalization, parity barriers, and alias-free FFT/Parseval checks.</p>
-          <div class="meta">Number Theory • Audit</div>
-        </article>
-        <article class="card tilt">
-          <h3>Blender &amp; VFX Lab</h3>
-          <p>3D animation, visual effects experiments, Python scripting, and minimalist identity assets.</p>
-          <div class="meta">3D / VFX • Scripting</div>
+
+        <article class="entry">
+          <div class="entry-top">
+            <h3>Aerospace &amp; Radar Fundamentals (Notes)</h3>
+            <span class="status">Conceptual</span>
+          </div>
+          <p>
+            First-principles study briefs on propulsion equations, atmospheric/drag trade-offs, and high-level phased-array/radar geometry compiled from public textbooks.
+          </p>
+          <ul class="specs">
+            <li><strong>Scope:</strong> Unclassified textbook derivations &amp; diagrams</li>
+            <li><strong>Evidence:</strong> Handwritten/local notes; no operational claims</li>
+          </ul>
         </article>
       </div>
     </section>
 
-    <footer>
-      <span>© 2026 Forgebreakers / ForgeBreakerStudios</span>
-      <span>GitHub: <a href="https://github.com/Forgebreakers">github.com/Forgebreakers</a></span>
-    </footer>
-  </div>
+    <!-- 2. 3D & Real-Time Projects -->
+    <section id="realtime">
+      <div class="section-head">
+        <h2><span class="section-num">02</span>3D &amp; Real-Time Projects</h2>
+      </div>
+      <p class="section-note">
+        3D models, renders, simulations, and real-time experiments built with Blender, Godot, or Unreal Engine, documented with purpose, tooling, and performance constraints.
+      </p>
+      <div class="grid">
+        <article class="entry">
+          <div class="entry-top">
+            <h3>Blender &amp; VFX Lab</h3>
+            <span class="status">Ongoing</span>
+          </div>
+          <p>
+            Hard-surface assets, procedural shading, Python-assisted scene setup, and minimal brand/visual studies developed for independent exploration.
+          </p>
+          <ul class="specs">
+            <li><strong>Tools:</strong> Blender, Python</li>
+            <li><strong>Constraints:</strong> Iterated on consumer hardware without a dedicated render farm</li>
+            <li><strong>Media:</strong> Video clips published via <a href="https://www.youtube.com/@forgebreeaker">YouTube</a></li>
+          </ul>
+          <div class="entry-links"><a href="https://www.youtube.com/@forgebreeaker">Watch Logs ↗</a></div>
+        </article>
 
-  <script>
-    // 1. Typing effect
-    const phrases = [
-      "Offline AI Systems & RAG Pipelines",
-      "Symbolic Mathematics & Number Theory",
-      "3D Animation, VFX & Python Scripting",
-      "Aerospace & First-Principles Engineering"
-    ];
-    let pIdx = 0, cIdx = 0, deleting = false;
-    const typedEl = document.getElementById("typed");
-    function typeLoop() {
-      const current = phrases[pIdx];
-      typedEl.textContent = deleting ? current.slice(0, --cIdx) : current.slice(0, ++cIdx);
-      let delay = deleting ? 32 : 58;
-      if (!deleting && cIdx === current.length) { delay = 1600; deleting = true; }
-      else if (deleting && cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; delay = 350; }
-      setTimeout(typeLoop, delay);
-    }
-    typeLoop();
+        <article class="entry">
+          <div class="entry-top">
+            <h3>Real-Time Engine Prototypes</h3>
+            <span class="status">Prototype</span>
+          </div>
+          <p>
+            Small scene and interaction tests focused on frame-time budgets, asset cleanliness, and reproducible camera/lighting setups.
+          </p>
+          <ul class="specs">
+            <li><strong>Tools:</strong> Godot, Unreal Engine</li>
+            <li><strong>Constraints:</strong> Prototype stage; no shipped commercial build</li>
+          </ul>
+        </article>
+      </div>
+    </section>
 
-    // 2. Cursor spotlight
-    const spotlight = document.getElementById("spotlight");
-    window.addEventListener("pointermove", (e) => {
-      spotlight.style.left = e.clientX + "px";
-      spotlight.style.top = e.clientY + "px";
-    });
+    <!-- 3. Frugal Engineering -->
+    <section id="frugal">
+      <div class="section-head">
+        <h2><span class="section-num">03</span>Frugal Engineering</h2>
+      </div>
+      <p class="section-note">
+        Resourceful, constraint-driven prototypes where cost and hardware limits are treated as design parameters rather than excuses for shortcuts.
+      </p>
+      <div class="grid">
+        <article class="entry">
+          <div class="entry-top">
+            <h3>TP-Link WR740N RF Tracker</h3>
+            <span class="status">Repo Release v1.0.0</span>
+          </div>
+          <p>
+            Hardware-repurposing and Python telemetry experiment exploring proximity/RF concepts on legacy router hardware in a lawful, educational lab setting.
+          </p>
+          <ul class="specs">
+            <li><strong>Stack:</strong> Python (<code>radar_display.py</code>, <code>cleaner.py</code>)</li>
+            <li><strong>Trade-offs:</strong> Reuses legacy gear; educational scope only, not a certified security product</li>
+          </ul>
+          <div class="entry-links">
+            <a href="https://github.com/Forgebreakers/TP-link-WR740N-rf-tracker">GitHub Repository ↗</a>
+          </div>
+        </article>
 
-    // 3. Scroll reveal for cards
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => entry.target.classList.add("visible"), i * 90);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    document.querySelectorAll(".card").forEach((c) => observer.observe(c));
+        <article class="entry">
+          <div class="entry-top">
+            <h3>ORION Indus (O.I)</h3>
+            <span class="status">Prototype</span>
+          </div>
+          <p>
+            Concept for a compact, local RAG-backed troubleshooting workflow aimed at low-resource or disconnected environments.
+          </p>
+          <ul class="specs">
+            <li><strong>Stack:</strong> Local retrieval &amp; indexing concepts</li>
+            <li><strong>Status:</strong> Early prototype; field validation not yet claimed</li>
+          </ul>
+        </article>
+      </div>
+    </section>
 
-    // 4. 3D tilt hover effect on cards
-    document.querySelectorAll(".tilt").forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateY(-4px)`;
-      });
-      card.addEventListener("mouseleave", () => {
-        card.style.transform = "";
-      });
-    });
+    <!-- 4. Open Problems & Experiments -->
+    <section id="experiments">
+      <div class="section-head">
+        <h2><span class="section-num">04</span>Open Problems &amp; Experiments</h2>
+      </div>
+      <p class="section-note">
+        Longer-term investigations in mathematics, physics, and software. Items here explicitly separate verified checks from open hypotheses.
+      </p>
+      <div class="grid">
+        <article class="entry">
+          <div class="entry-top">
+            <h3>Goldbach Research Audit</h3>
+            <span class="status">Work in Progress</span>
+          </div>
+          <p>
+            Multi-check audit reviewing normalization conventions (ordered vs. unordered, logarithmic weights), sieve parity barriers, and alias-free FFT padding (<code>M &gt; 2N</code>).
+          </p>
+          <ul class="specs">
+            <li><strong>Tested:</strong> Audit methodology, normalization traps, aliasing rules</li>
+            <li><strong>Open:</strong> Unverified historical bounds remain flagged until independently logged</li>
+          </ul>
+        </article>
 
-    // 5. Animated particle-network canvas background
-    const canvas = document.getElementById("bg-canvas");
-    const ctx = canvas.getContext("2d");
-    let w, h, particles;
-    function initCanvas() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      const count = Math.min(70, Math.floor((w * h) / 18000));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        r: Math.random() * 1.8 + 0.8
-      }));
-    }
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i];
-        a.x += a.vx; a.y += a.vy;
-        if (a.x < 0 || a.x > w) a.vx *= -1;
-        if (a.y < 0 || a.y > h) a.vy *= -1;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.7)";
-        ctx.fill();
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j];
-          const dx = a.x - b.x, dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 130) {
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${0.18 * (1 - dist / 130)})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(draw);
-    }
-    window.addEventListener("resize", initCanvas);
-    initCanvas();
-    draw();
-  </script>
+        <article class="entry">
+          <div class="entry-top">
+            <h3>Project ORION: Internet Freedom</h3>
+            <span class="status">Ongoing</span>
+          </div>
+          <p>
+            Local-first assistant combining document retrieval with symbolic math checks to keep reasoning inspectable without cloud dependence.
+          </p>
+          <ul class="specs">
+            <li><strong>Stack:</strong> Python, Ollama, RAG, symbolic math libraries</li>
+            <li><strong>Status:</strong> Active development; public release link pending</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Areas of Practice -->
+    <section id="practice">
+      <div class="section-head">
+        <h2><span class="section-num">05</span>Areas of Practice &amp; Approach</h2>
+      </div>
+      <p class="section-note">
+        Listed as areas of active hands-on practice rather than formal certifications. Frugal engineering is treated here as a design discipline, not a software tool.
+      </p>
+      <div class="two-col">
+        <div class="box">
+          <h3>3D &amp; Simulation</h3>
+          <ul>
+            <li>Blender, Godot, Unreal Engine</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Programming &amp; Computing</h3>
+          <ul>
+            <li>Python (scripting, numerical &amp; symbolic experimentation)</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>CAD</h3>
+          <ul>
+            <li>AutoCAD</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Local AI &amp; Retrieval</h3>
+          <ul>
+            <li>Ollama, retrieval-augmented generation (RAG)</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Hardware &amp; Radio</h3>
+          <ul>
+            <li>Hardware prototyping and radio experimentation (lawful, educational lab context)</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Approach</h3>
+          <p>
+            <strong>Frugal engineering:</strong> working within tight budget, compute, and documentation constraints while recording trade-offs honestly.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+      <div class="section-head">
+        <h2><span class="section-num">06</span>About</h2>
+      </div>
+      <div class="two-col">
+        <div class="box">
+          <h3>Builder Notes</h3>
+          <p>
+            I’m an independent student builder interested in mathematics, physics, engineering, and the systems behind how things work. I learn by working from first principles: breaking down difficult equations, checking reasoning step by step, and turning what I learn into notes, models, code, or experiments.
+          </p>
+        </div>
+        <div class="box">
+          <h3>Trajectory &amp; Honesty</h3>
+          <p>
+            My interests center on aerospace and propulsion fundamentals, applied mathematics, local AI systems, and practical engineering. I’m still developing my skills, so this archive documents the process candidly—what has been tested, what remains an idea, and what comes next.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="section-head">
+        <h2><span class="section-num">07</span>Contact &amp; Channels</h2>
+      </div>
+      <div class="contact-list">
+        <div class="contact-item">
+          <span class="label">Instagram</span>
+          <a href="https://www.instagram.com/forgebreakers_studios/" target="_blank" rel="noopener">instagram.com/forgebreakers_studios</a>
+        </div>
+        <div class="contact-item">
+          <span class="label">X</span>
+          <a href="https://x.com/ForgeBreakers" target="_blank" rel="noopener">x.com/ForgeBreakers</a>
+        </div>
+        <div class="contact-item">
+          <span class="label">YouTube</span>
+          <a href="https://www.youtube.com/@forgebreeaker" target="_blank" rel="noopener">youtube.com/@forgebreeaker</a>
+        </div>
+        <div class="contact-item">
+          <span class="label">GitHub</span>
+          <a href="https://github.com/Forgebreakers" target="_blank" rel="noopener">github.com/Forgebreakers</a>
+        </div>
+        <div class="contact-item">
+          <span class="label">Email</span>
+          <span>Add a public contact email when ready</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>ForgeBreakers Studio · WizardWhiskers</span>
+    <span>No awards or certifications claimed · Evidence-led archive</span>
+  </footer>
 </body>
 </html>
