@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://forgebreakers.github.io/ForgeBreakerStudios.github.io/sitemap.xml
